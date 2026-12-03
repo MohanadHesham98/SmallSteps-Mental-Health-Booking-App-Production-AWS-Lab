@@ -1,0 +1,8 @@
+# Production-style AWS lab: dedicated namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: smallsteps
+  labels:
+    app.kubernetes.io/part-of: smallsteps
+    environment: production-lab

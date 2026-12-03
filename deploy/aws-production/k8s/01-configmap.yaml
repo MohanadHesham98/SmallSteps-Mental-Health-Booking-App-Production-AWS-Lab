@@ -1,0 +1,17 @@
+# Production-style AWS lab: non-sensitive configuration.
+#
+# The sensitive values live in the `smallsteps-secrets` Secret, which is created
+# imperatively by the guide and is intentionally NOT stored in Git:
+#   MONGODB_URI, JWT_SECRET, ADMIN_PASSWORD
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smallsteps-config
+  namespace: smallsteps
+  labels:
+    app.kubernetes.io/part-of: smallsteps
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  MONGODB_DB: "smallsteps"
+  ADMIN_EMAIL: "admin@smallsteps.com"

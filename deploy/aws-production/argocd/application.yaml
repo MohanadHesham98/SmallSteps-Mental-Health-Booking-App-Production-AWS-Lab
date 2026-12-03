@@ -1,0 +1,40 @@
+# Production-style AWS lab: Argo CD Application.
+#
+# Repository: SmallSteps-Mental-Health-Booking-App-Production-AWS-Lab
+# Push the project (including deploy/aws-production/) to the branch below.
+#
+# The Application points only at deploy/aws-production/k8s. The
+# `smallsteps-secrets` Secret is created imperatively by the guide and is not
+# managed by Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smallsteps-production
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/MohanadHesham98/SmallSteps-Mental-Health-Booking-App-Production-AWS-Lab.git
+    targetRevision: main
+    path: deploy/aws-production/k8s
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smallsteps
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

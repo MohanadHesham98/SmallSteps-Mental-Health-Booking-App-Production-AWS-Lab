@@ -1,0 +1,47 @@
+# Production-style AWS lab: PostSync smoke test.
+#
+# The backend health endpoint returns 200 only when MongoDB is reachable, so a
+# successful hook proves the ALB's backend target path is healthy end to end.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smallsteps-smoke-test
+  namespace: smallsteps
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app: smallsteps-smoke-test
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: smoke-test
+          image: curlimages/curl:8.10.1
+          command:
+            - sh
+            - -c
+          args:
+            - |
+              set -e
+              echo "Testing backend (includes MongoDB ping)..."
+              curl -f http://backend-service:3000/api/health
+              echo ""
+              echo "Backend test passed."
+              echo "Testing frontend..."
+              curl -f http://frontend-service/nginx-health
+              echo ""
+              echo "Frontend test passed."
+              echo ""
+              echo "All smoke tests passed."
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

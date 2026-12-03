@@ -1,0 +1,24 @@
+# Production-style AWS lab: keep at least one pod available during drains.
+# With two replicas, a node drain or a voluntary disruption can evict one pod
+# while the other keeps serving traffic through the ALB.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: backend-pdb
+  namespace: smallsteps
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: backend
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend-pdb
+  namespace: smallsteps
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: frontend
